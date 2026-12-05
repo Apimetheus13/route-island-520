@@ -1,19 +1,22 @@
 # 資料格式（data/stations.json）
 
-- `meta.isDemo`：false 表示真實資料版（不顯示示範橫幅）。
-- `meta.startTime` / `meta.startDate`：出發時間與日期，用來推算「預估抵達」並顯示日期（例：11/15 00:30）。
-- `meta.paceOptions` / `meta.defaultPace`：可選的平均速度（km/h，含休息）。
-- `meta.timeLimitHours`：合格時間（小時）。
-- `meta.closeWarningMinutes`：關門提醒門檻（分鐘）。
-- `stations`：由北到南排序。
-  - `id`、`name`、`km`（官方大約累計里程）、`close`（關門時間 `HH:MM`，跨日寫成超過 24，如 `24:30` = 隔日 00:30）
-  - `region`、`place`、`road`（公路樁號）、`supplies`、`note`
-  - `eta`（選填）：寫了就用固定值，不寫就依所選速度推算
-  - `conflict`（選填）：來源不一致時為 true，卡片會用橘色框提示
-  - `unverified`（選填）：未查證項目清單
-- 路線點（v3）額外欄位：`no`（序號）、`short`（島上顯示的短名）、`tags`（checkpoint / store / meal / backup / other，可多個）、`userSeg`（與上一點距離，使用者規劃值）、`cp`（官方站號）、`brand`、`addr`、`lat`/`lng`、`hours`、`amenities`、`src`（地址／座標來源）、`gmap`、`nav`（Google 地圖搜尋與導航連結）。
-  - 只有官方檢查站有 `close`；其他點不會出現關門提醒。
-- `rest`（建議休息分鐘，建議值非官方）、`restMax`（備援點需要時的上限）、`restNote`（休息用途）。預估抵達＝出發＋里程÷騎乘均速＋前面各點 `rest` 合計；`meta.paceMode` 為 moving（騎乘均速，不含休息）。
-- `sources`：資料來源（`label`、`url`、`kind`），只接受 https 連結。
+替換資料時只要改這個檔案，不用動程式。
 
-資料擷取日：2026-11-10。來源：中華民國自行車協會 https://taiwanbike.org/index.php/688
+- `meta.isDemo`：true 時畫面頂端顯示「示範資料」橫幅。換成官方資料後改成 false，橫幅必須看不到。
+- `meta.note`：橫幅說明文字。
+- `meta.closeWarningMinutes`：關門提醒門檻（分鐘，須為 ≥ 0 的數字）。建議抵達時間距關門時間少於這個值，該站與通往它的路段標橘色。關門提醒預設開啟。
+- `stations`：由北到南（出發到終點）排序。
+  - `id`：唯一代號（字串，不可重複）
+  - `name`：站名
+  - `km`：累積里程（數字，公里；須由北到南遞增或持平，不可比上一站小）
+  - `eta`：建議抵達時間 `HH:MM`（分鐘須為 00–59）
+  - `close`：關門時間 `HH:MM`（分鐘須為 00–59）
+  - `supplies`：補給項目（字串陣列；若誤寫成單一字串會當成一項，無效值會忽略，不應造成頁面當掉）
+
+時間跨過午夜時，小時可寫超過 24（例如 `26:10`），畫面會顯示為「隔日 02:10」。滿 48 小時（例如 `48:00`）會顯示為「第3日 00:00」。分鐘無效（例如 `25:99`）、代號重複、或里程倒退時，會顯示中文資料錯誤，不會輸出錯誤數字。
+
+「與上一站距離」由相鄰兩站 `km` 相減自動算出。
+
+以 `?data=` 指定資料檔時，只接受相對路徑、且必須以 `data/` 開頭、以 `.json` 結尾，不可包含 `//`、網址協定或 `..`。
+
+`data/qa/` 內為自動測試用的資料檔，非正式站點資料。
